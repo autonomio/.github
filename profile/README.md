@@ -1,4 +1,4 @@
-<h1><a href="https://autonom.io"><picture><source media="(prefers-color-scheme: dark)" srcset="figures/opening-night.svg"><img src="figures/opening-paper.svg" width="834" alt="Research infra every researcher can run"></picture></a></h1>
+<h1><a href="https://autonom.io"><img src="figures/opening.svg" width="834" alt="Research infra every researcher can run"></a></h1>
 
 <a href="https://autonom.io/solutions/"><img src="figures/pipeline.svg" width="834" alt="One investigation in seven steps, drawn in pixels. A question goes to Canary for a systematic review. The evidence still needed is recorded in the Resolvent world-model. Poise builds and tests an instrument, the findings are linked in the world-model, and Galley writes the manuscript that is submitted."></a>
 
@@ -37,7 +37,7 @@ Autonomio is an independent, non-profit AI research laboratory in Finland. With 
 
 ## A programmable laboratory for discovery
 
-<a href="https://github.com/autonomio/Milfoil"><picture><source media="(prefers-color-scheme: dark)" srcset="figures/milfoil-night.svg"><img src="figures/milfoil-paper.svg" width="834" alt="Resonance in a driven spring: forty sections of amplitude against stiffness, each for a heavier mass, so the narrow peak moves across the surface."></picture></a>
+<a href="https://github.com/autonomio/Milfoil"><img src="figures/milfoil.svg" width="834" alt="Resonance in a driven spring: forty sections of amplitude against stiffness, each for a heavier mass, so the narrow peak moves across the surface."></a>
 
 [Milfoil](https://github.com/autonomio/Milfoil) compiles declarative manifests into reproducible experiments across 56 families of phenomena. The plate shows one of them, a driven spring whose narrow peak moves as its mass grows. A coarse grid can miss that peak entirely. The exact sweep covers 1,000,002,000,001 settings and finds the 34,982,535 that move the spring by half a metre or more.
 

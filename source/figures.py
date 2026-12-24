@@ -1,10 +1,10 @@
 """Draw the figures of the landing page: python3 source/figures.py -> profile/figures/
 
-The look is Autonomio's (https://autonom.io/style/). Pixel figures paint with MATROSKA-16 on a lacquer screen, in whole
-pixels, so one file serves GitHub's light and dark grounds. Figures in Finlandica or in Milfoil's pens follow the
-reader's ground and come twice. Every figure is complete at rest: motion replays how it got there and stops, and with
-reduced motion there is none. Where a figure states a result, the result is computed here and the build stops if it
-is wrong.
+The look is Autonomio's (https://autonom.io/style/). Pixel figures paint with MATROSKA-16 in whole pixels. Every figure
+brings its own dark ground, so one file reads in every GitHub theme: a file for each theme would be chosen by the
+reader's system, which can differ from the theme they set on GitHub. Every figure is complete at rest: motion replays
+how it got there and stops, and with reduced motion there is none. Where a figure states a result, the result is
+computed here and the build stops if it is wrong.
 """
 import json
 import math
@@ -20,11 +20,8 @@ NAMES = ('lacquer porcelain tulip apron peony leaf cornflower marigold '
 HEXES = ('#191d22 #f7f7f2 #d8452f #37b3a2 #cf4a93 #5b9a46 #2f51a8 #efc447 '
          '#e2833b #6e4c2f #efa0b3 #252d33 #626b72 #a2d8b4 #8da6e3 #d4dadd').split()
 M16 = dict(zip(NAMES, HEXES))
-# The base palette on its two grounds
-GROUNDS = {
-    'night': {'ink': '#f7f7f2', 'muted': '#a3acb2', 'line': '#2c343b'},
-    'paper': {'ink': '#252d33', 'muted': '#626b72', 'line': '#d4dadd'},
-}
+# The base palette's quieter tones on its dark ground
+MUTED, LINE = '#a3acb2', '#2c343b'
 
 
 def n(x):
@@ -194,12 +191,18 @@ def width(words, size):
 PAGE, WIDE = 834, 278
 
 
-def opening(ground):
-    size = 96
+def page_screen(h):
+    """The machine's screen, for figures drawn in the page's own pixels."""
+    assert h % 3 == 0
+    return f'<g transform="scale(3)" shape-rendering="crispEdges">{screen(WIDE, h // 3)}</g>'
+
+
+def opening():
+    size, edge, h = 96, 36, 246
     lines = 'Research infra every', 'researcher can run'
-    assert max(width(t, size) for t in lines) < PAGE
-    body = [finlandica(t, 0, 78 + k * size * 1.03, size, GROUNDS[ground]['ink']) for k, t in enumerate(lines)]
-    return svg(PAGE, 206, 'Research infra every researcher can run', body, crisp=False)
+    assert max(width(t, size) for t in lines) <= PAGE - 2 * edge
+    body = [finlandica(t, edge, 108 + k * size * 1.03, size, M16['porcelain']) for k, t in enumerate(lines)]
+    return svg(PAGE, h, 'Research infra every researcher can run', [page_screen(h)] + body, crisp=False)
 
 
 # ---------------------------------------------------------------- one investigation, end to end
@@ -369,7 +372,7 @@ def resolvent():
 
 
 # ---------------------------------------------------------------- Milfoil, in its own pens
-def milfoil(ground):
+def milfoil():
     """Plate 0. A spring of stiffness k and mass m, driven at 1 rad/s with 10 uN and damped with 10 uN s/m."""
     amplitude = lambda offset: 10 / math.hypot(offset, 10)  # metres, for k - m in uN/m
     # the exact sweep this figure stands for: 1,000,001 values of each, 1 uN/m apart, resonance 500 steps off the diagonal
@@ -377,9 +380,8 @@ def milfoil(ground):
     reach = [d for d in range(400, 601) if amplitude(d - 500) >= .5]
     assert count ** 2 == 1_000_002_000_001
     assert sum(count - d for d in reach) == 34_982_535 and max(map(amplitude, range(-600, 601))) == 1
-    g = GROUNDS[ground]
-    W, H, sections, sx, dx, dy, base, tall, span = PAGE, 456, 40, 4.3, 7.4, 5.2, 402, 186, 120
-    x0 = 14
+    ink, H, sections, sx, dx, dy, base, tall, span = M16['porcelain'], 483, 40, 4.1, 7.4, 5.2, 416, 186, 120
+    x0 = 27
     horizon, pens = {}, {.7: [], 1: [], 1.4: []}
     for j in range(sections):  # hidden lines removed: a section shows only above every section in front of it
         centre, left, y0, run, found = 14 + (span - 28) * j / (sections - 1), x0 + j * dx, base - j * dy, [], []
@@ -392,18 +394,18 @@ def milfoil(ground):
             horizon[X] = min(horizon.get(X, math.inf), Y)
         found += [run] * (len(run) > 1)
         pens[1.4 if j == 0 else 1 if j % 5 == 0 else .7] += found
-    body = [f'<path d="{"".join(f"M{x - 7} {y}h14M{x} {y - 7}v14" for x in (12, W - 12) for y in (12, H - 12))}" fill="none" stroke="{g["line"]}" stroke-width=".7"/>']
+    body = [page_screen(H)]
     bx, by = x0 + (sections - 1) * dx, base - (sections - 1) * dy
     end = x0 + span * sx
-    body.append(f'<path d="M{x0} {base}L{n(bx)} {n(by)}M{n(end)} {base}L{n(bx + span * sx)} {n(by)}" fill="none" stroke="{g["line"]}" stroke-width=".7"/>')
+    body.append(f'<path d="M{x0} {base}L{n(bx)} {n(by)}M{n(end)} {base}L{n(bx + span * sx)} {n(by)}" fill="none" stroke="{LINE}" stroke-width=".7"/>')
     for pen, found in pens.items():
         d = ''.join('M' + 'L'.join(f'{x} {y:.1f}' for x, y in thin(r)) for r in found)
-        body.append(f'<path d="{d}" fill="none" stroke="{g["ink"]}" stroke-width="{pen}" stroke-linejoin="round"/>')
+        body.append(f'<path d="{d}" fill="none" stroke="{ink}" stroke-width="{pen}" stroke-linejoin="round"/>')
     ticks = ''.join(f'M{n(x0 + v * sx)} {base + 14}v{3 if v % 30 else 7}' for v in range(0, span + 1, 10))
-    body.append(f'<path d="M{x0} {base + 14}H{n(end)}{ticks}" fill="none" stroke="{g["ink"]}"/>')
+    body.append(f'<path d="M{x0} {base + 14}H{n(end)}{ticks}" fill="none" stroke="{ink}"/>')
     words = 'window of 120 µN/m'
-    body.append(finlandica(words, end - width(words, 15), base + 41, 15, g['muted']))
-    return svg(W, H, 'Resonance in a driven spring: forty sections of amplitude against stiffness, each for a heavier mass, so the narrow peak moves across the surface.', body, crisp=False)
+    body.append(finlandica(words, end - width(words, 15), base + 41, 15, MUTED))
+    return svg(PAGE, H, 'Resonance in a driven spring: forty sections of amplitude against stiffness, each for a heavier mass, so the narrow peak moves across the surface.', body, crisp=False)
 
 
 def thin(points, tolerance=.25):
@@ -491,8 +493,7 @@ def call():
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    drawn = {f.__name__ + '.svg': f() for f in (pipeline, canary, poise, galley, resolvent, matroska, call)}
-    drawn |= {f'{f.__name__}-{g}.svg': f(g) for f in (opening, milfoil) for g in GROUNDS}
+    drawn = {f.__name__ + '.svg': f() for f in (opening, pipeline, canary, poise, galley, resolvent, milfoil, matroska, call)}
     for name, text in drawn.items():
         (OUT / name).write_text(text)
         print(f'{name:22}{len(text):>8} bytes')
